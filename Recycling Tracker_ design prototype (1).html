@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Recycling Tracker: design prototype</title>
+<meta name="claude:search" content="Clickable design prototype of a personal household recycling tracker. Log what you recycle by material, view history, see weekly and monthly totals by material and collection stream, and set a weekly goal. Looks like a simple green mobile app. Also called a recycling log or waste tracker.">
+<style>
+:root{--bg:#fff;--fg:#1F2933;--mut:#4B5563;--pri:#1F6F3E;--onpri:#fff;--sf:#F3F4F6;--bd:#C9CED6;--err:#B3261E;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111827;--fg:#F3F4F6;--mut:#B4BCC8;--pri:#6FCB94;--onpri:#0B1F13;--sf:#1F2937;--bd:#374151;--err:#F2877F;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111827;--fg:#F3F4F6;--mut:#B4BCC8;--pri:#6FCB94;--onpri:#0B1F13;--sf:#1F2937;--bd:#374151;--err:#F2877F;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 Roboto,Arial,sans-serif}
+.wrap{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+.banner{font-size:14px;background:var(--sf);color:var(--mut);padding:8px 16px;border-bottom:1px solid var(--bd)}
+h1{font-size:24px;margin:16px 16px 8px}h2{font-size:20px;margin:16px 0 8px}main{flex:1;padding:0 16px 16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button,.btn{font:inherit;min-height:48px;padding:10px 16px;border-radius:12px;border:2px solid var(--pri);background:transparent;color:var(--pri);cursor:pointer}
+button.p{background:var(--pri);color:var(--onpri)}button.t{min-height:64px;font-weight:600;background:var(--sf);color:var(--fg);border-color:var(--bd)}button.t.on{border-color:var(--pri);outline:2px solid var(--pri)}
+button.d{border-color:var(--err);color:var(--err)}
+input,select,textarea{font:inherit;width:100%;min-height:48px;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--fg)}
+label{display:block;margin:12px 0 4px;color:var(--mut);font-size:14px}.row{display:flex;gap:12px;align-items:center}.row>*{flex:1}
+.card{background:var(--sf);border-radius:12px;padding:12px 16px;margin:8px 0}.item{display:flex;justify-content:space-between;width:100%;text-align:left;margin:8px 0;background:var(--sf);color:var(--fg);border-color:var(--bd)}
+.err{color:var(--err);font-size:14px;margin:6px 0;min-height:20px}.ok{color:var(--pri);font-size:14px;margin:6px 0;min-height:20px}.sm{font-size:14px;color:var(--mut)}
+.bar{height:12px;border-radius:6px;background:var(--pri)}.track{background:var(--bd);border-radius:6px;margin:4px 0 10px}
+nav{position:sticky;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:var(--bg);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{border:0;border-radius:0;color:var(--mut);font-size:14px}nav button.on{color:var(--pri);font-weight:700;box-shadow:inset 0 3px 0 var(--pri)}
+a{color:var(--pri)}
+body{background:linear-gradient(180deg,color-mix(in srgb,#1565C0 10%,var(--bg)),var(--bg) 220px)}
+.banner{background:linear-gradient(90deg,#F59E0B22,#1565C022,#1F6F3E22);color:var(--fg)}
+h1{background:linear-gradient(135deg,#1F6F3E,#0F766E 55%,#1565C0);color:#fff;margin:0 0 12px;padding:18px 16px;border-radius:0 0 20px 20px}
+button.t{background:color-mix(in srgb,var(--c) 16%,var(--bg));border:2px solid var(--c);color:var(--fg);line-height:1.2}
+button.t.on{background:var(--c);color:#fff;outline-color:var(--c)}
+.em{font-size:24px}
+button.p{background:linear-gradient(135deg,#1F6F3E,#0F766E);color:#fff;border-color:transparent}
+.c1{background:color-mix(in srgb,#1F6F3E 18%,var(--bg))}.c2{background:color-mix(in srgb,#1565C0 18%,var(--bg))}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px}
+nav button.on{color:#1565C0;box-shadow:inset 0 3px 0 #F59E0B}
+.card{border-left:6px solid #F59E0B}
+</style>
+</head>
+<body>
+<div class="wrap"><div class="banner">Design prototype for Chapter 4. No real sign-in; data stays in this browser. It is not the FlutterFlow build.</div><div id="app"></div></div>
+<script>
+const MAT=[
+{id:'paper',n:'Paper',s:'Paper and card',t:'Paper'},{id:'plastic',n:'Plastic bottles, pots, tubs and trays',s:'Dry recyclables',t:'Plastic'},
+{id:'glass',n:'Glass bottles and jars',s:'Dry recyclables',t:'Glass'},{id:'metal',n:'Metal cans, foil and aerosols',s:'Dry recyclables',t:'Metal'},
+{id:'food',n:'Food waste',s:'Food waste',t:'Food waste'},{id:'card',n:'Card and cardboard',s:'Paper and card',t:'Card'},
+{id:'carton',n:'Food and drink cartons',s:'Dry recyclables',t:'Cartons'},{id:'garden',n:'Garden waste',s:'Garden waste',t:'Garden waste'},{id:'other',n:'Other (not listed)',s:'Other',t:'Other'}];
+const STR=['Paper and card','Dry recyclables','Food waste','Garden waste','Other'];
+const GUIDE={'Paper and card':'Clean, dry paper and card. Flatten boxes.','Dry recyclables':'Glass, metal and plastic, including food and drink cartons. Rinse and empty items.','Food waste':'Food scraps in your food caddy. No packaging.','Garden waste':'Garden waste in the bin or bags your council provides.','Other':'Anything not listed. Check your council before putting it in recycling.'};
+let D={u:{},cur:null};try{D=JSON.parse(localStorage.getItem('rt'))||D}catch(e){}
+const save=()=>{try{localStorage.setItem('rt',JSON.stringify(D))}catch(e){}};
+let scr='auth',mode='in',sel=null,q=1,msg='',more=false,edit=null,fm='all',fr='all';
+const $=s=>document.querySelector(s),U=()=>D.u[D.cur],esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),mat=id=>MAT.find(m=>m.id==id)||MAT[8];
+const mon=d=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+const sum=(a,f,t)=>a.filter(l=>l.t>=f&&l.t<t).reduce((n,l)=>n+l.q,0);
+const lt=t=>{const d=new Date(t),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes())};
+const fmt=t=>new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const go=(s,m)=>{scr=s;msg='';if(m!==undefined)edit=m;draw()};
+const COL={paper:'#8D5B3F',plastic:'#1565C0',glass:'#00796B',metal:'#5D6D7E',food:'#C2410C',card:'#A16207',carton:'#7B3FA0',garden:'#2E7D32',other:'#6B7280'},EM={paper:'📄',plastic:'🧴',glass:'🫙',metal:'🥫',food:'🍎',card:'📦',carton:'🧃',garden:'🌿',other:'❔'},SC={'Paper and card':'#8D5B3F','Dry recyclables':'#1565C0','Food waste':'#C2410C','Garden waste':'#2E7D32','Other':'#6B7280'};
+const tile=m=>`<button class="t ${sel==m.id?'on':''}" style="--c:${COL[m.id]}" onclick="sel='${m.id}';draw()"><span class="em">${EM[m.id]}</span><br>${m.t}</button>`;
+function nav(a){return `<nav>${[['home','Home'],['hist','History'],['prog','Progress'],['more','More']].map(([k,l])=>`<button class="${a==k?'on':''}" onclick="go('${k}')">${l}</button>`).join('')}</nav>`}
+function page(t,b,a){$('#app').innerHTML=`<h1>${t}</h1><main>${b}</main>${a?nav(a):''}`}
+function draw(){
+ if(!D.cur||!U()){scr='auth'}
+ const L=U()?U().logs:[],now=new Date(),w0=mon(now),w1=new Date(w0.getTime()+6048e5),m0=new Date(now.getFullYear(),now.getMonth(),1),m1=new Date(now.getFullYear(),now.getMonth()+1,1);
+ if(scr=='auth'){page('Recycling Tracker',`<div class="row"><button class="${mode=='in'?'p':''}" onclick="mode='in';msg='';draw()">Sign in</button><button class="${mode=='up'?'p':''}" onclick="mode='up';msg='';draw()">Register</button></div>
+ <label for="e">Email address</label><input id="e" type="email" autocomplete="off"><label for="pw">Password</label><input id="pw" type="password">
+ ${mode=='up'?`<label><input id="pv" type="checkbox" style="width:auto;min-height:0"> I accept the privacy notice: only my email, optional name and entries are stored.</label>`:`<p class="sm"><a href="#" onclick="msg='A reset link would be sent (prototype only).';draw();return false">Forgot password?</a></p>`}
+ <p class="${msg.startsWith('A reset')?'ok':'err'}">${msg}</p><button class="p" style="width:100%" onclick="auth()">${mode=='in'?'Sign in':'Register'}</button>`);return}
+ if(scr=='home'){const ws=sum(L,w0,w1);
+  page('What did you recycle?',`<div class="grid">${MAT.slice(0,6).map(tile).join('')}</div>
+  ${more?`<div class="grid" style="margin-top:12px">${MAT.slice(6).map(tile).join('')}</div>`:`<p><button onclick="more=true;draw()">More materials</button></p>`}
+  <label>Quantity (items)</label><div class="row"><button aria-label="Fewer" onclick="q=Math.max(1,q-1);draw()">−</button><input id="q" type="number" value="${q}" onchange="q=+this.value||0"><button aria-label="More" onclick="q=Math.min(99,q+1);draw()">+</button></div>
+  <p class="${msg.startsWith('Entry')?'ok':'err'}">${msg}</p><button class="p" style="width:100%" onclick="quick()">Log it</button><p><button style="width:100%" onclick="go('form',null)">Add with date or note</button></p><p class="sm">This week: ${ws} items</p>`,'home');return}
+ if(scr=='form'){const l=edit!=null?L.find(x=>x.id==edit):null;
+  page(l?'Edit entry':'Add entry',`<label for="fm">Material</label><select id="fm">${MAT.map(m=>`<option value="${m.id}" ${l&&l.mid==m.id?'selected':''}>${m.n}</option>`).join('')}</select>
+  <label for="fq">Quantity</label><input id="fq" type="text" inputmode="numeric" value="${l?l.q:1}"><label for="ft">Date and time</label><input id="ft" type="datetime-local" value="${lt(l?l.t:Date.now())}">
+  <label for="fn">Note (optional)</label><textarea id="fn">${l?esc(l.note||''):''}</textarea><p class="err">${msg}</p>
+  <div class="row"><button onclick="go('${l?'hist':'home'}')">Cancel</button><button class="p" onclick="saveForm()">Save</button></div>
+  ${l?`<p><button class="d" style="width:100%" onclick="if(confirm('Delete this entry?')){U().logs=U().logs.filter(x=>x.id!=${l.id});save();go('hist',null)}">Delete entry</button></p>`:''}`,'home');return}
+ if(scr=='hist'){const lim=fr=='7'?Date.now()-6048e5:fr=='30'?Date.now()-2592e6:0,A=L.filter(l=>(fm=='all'||l.mid==fm)&&l.t>=lim).sort((a,b)=>b.t-a.t);
+  page('History',`<div class="row"><select aria-label="Material" onchange="fm=this.value;draw()"><option value="all">All materials</option>${MAT.map(m=>`<option value="${m.id}" ${fm==m.id?'selected':''}>${m.t}</option>`).join('')}</select>
+  <select aria-label="Period" onchange="fr=this.value;draw()"><option value="all" ${fr=='all'?'selected':''}>All time</option><option value="7" ${fr=='7'?'selected':''}>Last 7 days</option><option value="30" ${fr=='30'?'selected':''}>Last 30 days</option></select></div>
+  ${A.length?A.map(l=>`<button class="item" style="border-left:8px solid ${COL[l.mid]}" onclick="go('form',${l.id})"><span><span class="sm">${fmt(l.t)}</span><br><b>${mat(l.mid).t}</b>, ${l.q} items</span><span>›</span></button>`).join(''):`<div class="card">Nothing here yet. Log your first entry from Home.</div>`}`,'hist');return}
+ if(scr=='prog'){const wk=sum(L,w0,w1),mo=sum(L,m0,m1),W=L.filter(l=>l.t>=w0&&l.t<w1),g=U().goal,by=f=>{const o={};W.forEach(l=>{const k=f(mat(l.mid));o[k]=(o[k]||0)+l.q});return o},bm=by(m=>m.t),bs=by(m=>m.s),mx=Math.max(1,...Object.values(bm));
+  const days=new Set(L.map(l=>new Date(l.t).toDateString()));let st=0,d=new Date();if(!days.has(d.toDateString()))d.setDate(d.getDate()-1);while(days.has(d.toDateString())){st++;d.setDate(d.getDate()-1)}
+  page('Progress',`<div class="grid"><div class="card c1"><b style="font-size:28px">${wk}</b><br>this week</div><div class="card c2"><b style="font-size:28px">${mo}</b><br>this month</div></div>
+  <h2>By material this week</h2>${Object.keys(bm).length?Object.entries(bm).map(([k,v])=>`<div>${k}: <b>${v}</b></div><div class="track"><div class="bar" style="width:${v/mx*100}%;background:${COL[(MAT.find(m=>m.t==k)||MAT[8]).id]}"></div></div>`).join(''):'<div class="card">Totals show zero until you log something.</div>'}
+  <h2>By stream this week</h2>${STR.map(s=>`<div><span class="dot" style="background:${SC[s]}"></span>${s}: <b>${bs[s]||0}</b></div>`).join('')}
+  <h2>Weekly goal</h2>${g?`<div class="card">${wk} of ${g} items (${Math.round(wk/g*100)}%)<div class="track"><div class="bar" style="width:${Math.min(100,wk/g*100)}%"></div></div>${wk>=g?'Goal reached. Well done.':''}</div>`:`<div class="card">No goal set yet.</div>`}<p><button onclick="go('goal')">${g?'Change goal':'Set a goal'}</button></p>${st>=3?`<div class="card">${st} days in a row with an entry.</div>`:''}`,'prog');return}
+ if(scr=='goal'){page('Weekly goal',`<label for="g">Items per week</label><input id="g" type="text" inputmode="numeric" value="${U().goal||''}"><p class="err">${msg}</p><div class="row"><button onclick="go('prog')">Cancel</button><button class="p" onclick="saveGoal()">Save</button></div><p><button onclick="U().goal=null;save();go('prog')">Remove goal</button></p>`,'prog');return}
+ if(scr=='more'){page('More',`<button class="item" onclick="go('guide')">What can I recycle? ›</button><button class="item" onclick="go('prof')">Profile, privacy and account ›</button><button class="item" onclick="seed()">Load test data for Test user A ›</button><button class="item" onclick="D.cur=null;save();go('auth')">Sign out</button><p class="${msg.startsWith('Test')?'ok':'err'}">${msg}</p><p class="sm">Test data adds seven entries: this week 20 items, last week 13 (test plan, Table D2).</p>`,'more');return}
+ if(scr=='guide'){page('What can I recycle?',`<p class="sm">General guidance, written for England (Simpler Recycling from 31 March 2026). Wales, Scotland and Northern Ireland differ, so check your council.</p>${STR.map(s=>`<div class="card"><b>${s}</b><br>${GUIDE[s]}</div>`).join('')}<p><a href="https://www.gov.uk/find-local-council" target="_blank" rel="noopener">Find your local council</a></p><button onclick="go('more')">Back</button>`,'more');return}
+ if(scr=='prof'){page('Profile, privacy and account',`<label for="dn">Display name (optional)</label><input id="dn" value="${esc(U().name||'')}"><p><button class="p" onclick="U().name=$('#dn').value;save();msg='Saved.';draw()">Save name</button></p><p class="ok">${msg}</p>
+  <div class="card"><b>Privacy notice</b><br>Only your email address, optional display name and entries are stored. No location or contacts are collected. You can delete your entries and your account at any time.</div>
+  <h2>Delete account</h2><label for="dp">Re-enter your password</label><input id="dp" type="password"><p class="err" id="de"></p><button class="d" style="width:100%" onclick="delAcc()">Delete account and data</button><p class="sm">This cannot be undone.</p>`,'more');return}
+}
+function auth(){const e=$('#e').value.trim(),p=$('#pw').value;
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){msg='Please enter a valid email address.';return draw()}
+ if(mode=='up'){if(p.length<8){msg='Your password must be at least 8 characters.';return draw()}
+  if(!$('#pv').checked){msg='Please accept the privacy notice to register.';return draw()}
+  if(D.u[e]){msg='That email is already registered. Try signing in.';return draw()}
+  D.u[e]={pw:p,name:'',goal:null,logs:[]}}
+ else if(!D.u[e]||D.u[e].pw!=p){msg='Email or password not recognised.';return draw()}
+ D.cur=e;save();scr='home';msg='';draw()}
+function add(mid,qty,t,note){U().logs.push({id:Date.now()+Math.random(),mid,q:qty,t,note:note||''});save()}
+function quick(){if(!sel){msg='Please choose a material.';return draw()}
+ if(!Number.isInteger(+q)||q<1||q>99){msg='Enter a quantity between 1 and 99.';return draw()}
+ add(sel,+q,Date.now());msg='Entry saved.';q=1;sel=null;draw()}
+function saveForm(){const mid=$('#fm').value,qs=$('#fq').value.trim(),t=new Date($('#ft').value).getTime(),n=$('#fn').value;
+ if(!/^\d+$/.test(qs)||+qs<1||+qs>99){msg='Enter a quantity between 1 and 99.';return draw2()}
+ if(isNaN(t)||t>Date.now()){msg='The date and time cannot be in the future.';return draw2()}
+ if(n.length>200){msg='Notes can be up to 200 characters.';return draw2()}
+ if(edit!=null){const l=U().logs.find(x=>x.id==edit);Object.assign(l,{mid,q:+qs,t,note:n})}else add(mid,+qs,t,n);
+ save();go('hist',null)}
+function draw2(){const v=[$('#fm').value,$('#fq').value,$('#ft').value,$('#fn').value];draw();$('#fm').value=v[0];$('#fq').value=v[1];$('#ft').value=v[2];$('#fn').value=v[3]}
+function saveGoal(){const v=$('#g').value.trim();if(!/^\d+$/.test(v)||+v<1){msg='Enter a goal of 1 or more.';return draw()}U().goal=+v;save();go('prog')}
+function seed(){const m=mon(new Date()),at=(d,h)=>{const x=new Date(m);x.setDate(x.getDate()+d);x.setHours(h,0,0,0);return x.getTime()};
+ [[0,'paper',4],[1,'plastic',6],[2,'glass',2],[3,'metal',3],[4,'food',5],[-7,'paper',8],[-5,'plastic',5]].forEach(([d,id,n])=>add(id,n,at(d,18),'Test data'));msg='Test data loaded.';draw()}
+function delAcc(){if($('#dp').value!=U().pw){$('#de').textContent='Please confirm to delete your account. This cannot be undone.';return}
+ if(confirm('Delete your account and all entries?')){delete D.u[D.cur];D.cur=null;save();go('auth')}}
+draw();
+</script>
+</body>
+</html>
